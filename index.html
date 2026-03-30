@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>區隔變數盲測實驗室</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--pri:#6C5CE7;--sec:#00CEC9;--acc:#FD79A8;--warn:#FDCB6E;--ok:#00B894;--err:#E17055;--bg:#0F0F1A;--card:#1A1A2E;--txt:#EAEAEA;--dim:#8892B0;--geo:#0984E3;--demo:#E17055;--psy:#6C5CE7;--beh:#00B894}
+body{font-family:-apple-system,'Noto Sans TC',sans-serif;background:var(--bg);color:var(--txt);max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden}
+.hide{display:none!important}.show{display:block!important}
+.bar{display:flex;justify-content:space-between;padding:10px 20px;font-size:12px;font-weight:700;background:rgba(15,15,26,.95);position:sticky;top:0;z-index:100}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(108,92,231,.3)}50%{box-shadow:0 0 40px rgba(108,92,231,.6)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes barG{from{width:0}}
+.scr{display:none;min-height:100vh;padding-bottom:90px;animation:fadeIn .4s ease}
+.scr.on{display:block}
+
+/* Welcome */
+.hero{text-align:center;padding:50px 24px 30px;position:relative}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(108,92,231,.12),transparent 60%)}
+.labIco{width:110px;height:110px;margin:0 auto 20px;background:linear-gradient(135deg,var(--pri),var(--sec));border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:52px;animation:glow 3s infinite}
+.hero h1{font-size:26px;font-weight:900;background:linear-gradient(135deg,#fff,var(--sec));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.hero p{font-size:13px;color:var(--dim)}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 24px;margin:24px 0}
+.grid4 div{background:var(--card);border-radius:14px;padding:16px;text-align:center;border:1px solid rgba(255,255,255,.05)}
+.grid4 .ic{font-size:28px;margin-bottom:6px}
+.grid4 .lb{font-size:11px;color:var(--dim)}
+.grid4 .vl{font-size:14px;font-weight:700;margin-top:2px}
+.info-box{margin:0 24px 20px;background:linear-gradient(135deg,rgba(108,92,231,.08),rgba(0,206,201,.08));border-radius:16px;padding:20px;font-size:13px;color:var(--dim);line-height:1.8;border:1px solid rgba(255,255,255,.05)}
+.info-box strong{color:#fff}
+.info-box .ac{color:var(--acc)}
+
+/* Buttons */
+.bwrap{padding:16px 24px}
+.btn{width:100%;padding:15px;border:none;border-radius:14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .3s}
+.btn1{background:linear-gradient(135deg,var(--pri),#5A4BD1);color:#fff}
+.btn1:disabled{opacity:.35;cursor:not-allowed}
+.btn2{background:transparent;color:var(--dim);border:1.5px solid rgba(255,255,255,.1);margin-top:10px}
+
+/* Products */
+.shdr{padding:20px 24px 14px;font-size:17px;font-weight:700}
+.shdr span{color:var(--sec)}
+.plist{padding:0 24px;display:flex;flex-direction:column;gap:10px}
+.pcard{background:var(--card);border-radius:18px;padding:18px;display:flex;align-items:center;gap:14px;border:2px solid transparent;cursor:pointer;transition:all .3s;position:relative}
+.pcard.sel{border-color:var(--pri);background:rgba(108,92,231,.1)}
+.pcard .em{font-size:36px;flex-shrink:0}
+.pcard .nm{font-size:15px;font-weight:700;margin-bottom:3px}
+.pcard .ds{font-size:11px;color:var(--dim);line-height:1.4;padding-right:40px}
+.pcard .tg{position:absolute;top:10px;right:10px;background:rgba(253,121,168,.2);color:var(--acc);font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px}
+.pcard .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--dim);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.pcard.sel .ck{background:var(--pri);border-color:var(--pri)}
+.pcard.sel .ck::after{content:'\2713';color:#fff;font-size:13px}
+.cust{margin:14px 24px;background:var(--card);border-radius:16px;padding:18px;border:1px solid rgba(255,255,255,.05)}
+.cust label{font-size:11px;font-weight:700;color:var(--warn);display:block;margin-bottom:8px}
+.tinp{width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;color:var(--txt);font-size:13px;font-family:inherit;resize:none;outline:none}
+.tinp:focus{border-color:var(--pri)}
+.tinp::placeholder{color:var(--dim)}
+
+/* Timer */
+.tmbar{position:sticky;top:36px;z-index:99;background:var(--bg);padding:8px 24px;display:flex;align-items:center;gap:10px}
+.tmbar .trk{flex:1;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.tmbar .fl{height:100%;border-radius:2px;transition:width 1s linear;background:var(--ok)}
+.tmbar .fl.w{background:var(--warn)}.tmbar .fl.d{background:var(--err)}
+.tmbar .tt{font-size:12px;font-weight:700;min-width:40px;text-align:right}
+.tmbar .tl{font-size:11px;color:var(--dim)}
+
+/* Dim Header */
+.dh{padding:18px 24px}
+.prog{display:flex;gap:5px;margin-bottom:16px}
+.prog .st{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);transition:all .5s}
+.prog .st.dn{background:var(--ok)}.prog .st.cu{background:var(--pri);animation:pulse 2s infinite}
+.badge{display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:10px}
+.badge.geo{background:rgba(9,132,227,.15);color:var(--geo)}
+.badge.demo{background:rgba(225,112,85,.15);color:var(--demo)}
+.badge.psycho{background:rgba(108,92,231,.15);color:var(--psy)}
+.badge.behav{background:rgba(0,184,148,.15);color:var(--beh)}
+.dtit{font-size:20px;font-weight:900;margin-bottom:4px}
+.ddsc{font-size:12px;color:var(--dim);line-height:1.5}
+
+/* Questions */
+.qa{padding:14px 24px}
+.qc{background:var(--card);border-radius:18px;padding:20px 18px;margin-bottom:14px;border:1px solid rgba(255,255,255,.05);animation:fadeIn .5s ease}
+.ql{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.ql.geo{color:var(--geo)}.ql.demo{color:var(--demo)}.ql.psycho{color:var(--psy)}.ql.behav{color:var(--beh)}
+.qt{font-size:14px;font-weight:600;margin-bottom:14px;line-height:1.5}
+.qh{font-size:11px;color:var(--dim);background:rgba(255,255,255,.03);padding:8px 12px;border-radius:10px;margin-bottom:14px;line-height:1.5;border-left:3px solid var(--pri)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .3s;font-size:13px}
+.opt.sel{border-color:var(--pri);background:rgba(108,92,231,.12)}
+.opt .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--dim);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.opt.sel .rd{border-color:var(--pri);background:var(--pri)}
+.opt.sel .rd::after{content:'';width:7px;height:7px;background:#fff;border-radius:50%}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:8px 14px;border-radius:24px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);font-size:12px;cursor:pointer;transition:all .3s;user-select:none}
+.chip.sel{background:rgba(108,92,231,.2);border-color:var(--pri);color:#fff}
+.slc{padding:8px 0}
+.slc .lb{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-bottom:6px}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;outline:none;background:linear-gradient(90deg,var(--geo),var(--pri),var(--acc))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+.sv{text-align:center;font-size:22px;font-weight:900;margin-top:6px;color:var(--pri)}
+.cc{text-align:right;font-size:10px;color:var(--dim);margin-top:4px}
+
+/* Results */
+.rhero{text-align:center;padding:36px 24px 16px}
+.rhero .tr{font-size:60px;animation:float 3s ease-in-out infinite}
+.rhero h2{font-size:22px;font-weight:900;margin:14px 0 6px}
+.rhero p{font-size:12px;color:var(--dim)}
+.ring{width:150px;height:150px;margin:20px auto;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .stxt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring .sn{font-size:38px;font-weight:900}
+.ring .sl{font-size:11px;color:var(--dim)}
+.dsc{padding:0 24px;margin-bottom:20px}
+.dsi{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.dsi .di{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.dsi .di.geo{background:rgba(9,132,227,.15)}.dsi .di.demo{background:rgba(225,112,85,.15)}.dsi .di.psycho{background:rgba(108,92,231,.15)}.dsi .di.behav{background:rgba(0,184,148,.15)}
+.dsi .dinf{flex:1}
+.dsi .dnm{font-size:13px;font-weight:600}
+.dsi .dbr{height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:5px;overflow:hidden}
+.dsi .dbf{height:100%;border-radius:3px;animation:barG 1s ease}
+.dsi .dbf.geo{background:var(--geo)}.dsi .dbf.demo{background:var(--demo)}.dsi .dbf.psycho{background:var(--psy)}.dsi .dbf.behav{background:var(--beh)}
+.dsi .dpt{font-size:15px;font-weight:700;min-width:36px;text-align:right}
+.pfc{background:linear-gradient(135deg,var(--card),#16213E);border-radius:18px;padding:20px;margin:0 24px 20px;border:1px solid rgba(255,255,255,.08)}
+.pfc h3{font-size:15px;font-weight:700;margin-bottom:14px}
+.pr{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;gap:10px}
+.pr .k{color:var(--dim);flex-shrink:0}.pr .v{font-weight:600;text-align:right;word-break:break-word}
+.rwrap{margin:0 24px 20px;background:var(--card);border-radius:18px;padding:20px;text-align:center}
+.rwrap h3{font-size:15px;font-weight:700;margin-bottom:14px}
+.isec{padding:0 24px;margin-bottom:20px}
+.isec .it{font-size:15px;font-weight:700;margin-bottom:10px}
+.ic2{background:var(--card);border-radius:14px;padding:18px;margin-bottom:10px;border-left:4px solid var(--pri)}
+.ic2 h4{font-size:13px;font-weight:700;margin-bottom:6px}
+.ic2 p{font-size:12px;color:var(--dim);line-height:1.7}
+.ic2.hl{border-left-color:var(--acc);background:rgba(253,121,168,.05)}
+.ic2.sc{border-left-color:var(--sec);background:rgba(0,206,201,.05)}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid rgba(108,92,231,.3);padding:10px 20px;border-radius:24px;font-size:12px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .4s;z-index:200;white-space:nowrap}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="bar"><span id="clk">14:47</span><span>🔋</span></div>
+<div class="toast" id="tst"></div>
+
+<div class="scr on" id="s1">
+  <div class="hero">
+    <div class="labIco">🔬</div>
+    <h1>區隔變數盲測實驗室</h1>
+    <p>Segmentation Blind Test Lab</p>
+  </div>
+  <div class="grid4">
+    <div><div class="ic">🌍</div><div class="lb">地理變數</div><div class="vl">Geographic</div></div>
+    <div><div class="ic">👥</div><div class="lb">人口變數</div><div class="vl">Demographic</div></div>
+    <div><div class="ic">🧠</div><div class="lb">心理變數</div><div class="vl">Psychographic</div></div>
+    <div><div class="ic">🎯</div><div class="lb">行為變數</div><div class="vl">Behavioral</div></div>
+  </div>
+  <div class="info-box">
+    📋 選擇一個<strong>爭議性產品</strong>，從四個市場區隔維度為它勾勒出<strong class="ac">「最極端」的目標客群</strong>。每個維度有限時挑戰，完成後系統將分析你的區隔策略精準度。
+  </div>
+  <div class="bwrap"><button class="btn btn1" onclick="go('s2')">🚀 開始實驗</button></div>
+</div>
+
+<div class="scr" id="s2">
+  <div class="shdr">Step 1 — 選擇<span>爭議性產品</span></div>
+  <div class="plist" id="pl"></div>
+  <div class="cust"><label>💡 自訂產品</label><textarea class="tinp" id="cp" rows="2" placeholder="輸入你想測試的爭議性產品..." oninput="hCust()"></textarea></div>
+  <div class="bwrap"><button class="btn btn1" id="bDim" disabled onclick="startD()">選好了，開始盲測 →</button></div>
+</div>
+
+<div class="scr" id="s3">
+  <div class="tmbar"><span class="tl" id="tLb"></span><div class="trk"><div class="fl" id="tFl" style="width:100%"></div></div><span class="tt" id="tTx">3:00</span></div>
+  <div id="dH"></div>
+  <div id="qA"></div>
+  <div class="bwrap"><button class="btn btn1" id="bNx" onclick="nxtD()">下一維度 →</button></div>
+</div>
+
+<div class="scr" id="s4">
+  <div class="rhero"><div class="tr">🏆</div><h2>盲測報告出爐！</h2><p>以下是你的市場區隔策略分析</p></div>
+  <div class="ring">
+    <svg width="150" height="150"><circle cx="75" cy="75" r="65" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="10"/><circle id="sCir" cx="75" cy="75" r="65" fill="none" stroke="url(#sG)" stroke-width="10" stroke-linecap="round" stroke-dasharray="408" stroke-dashoffset="408"/><defs><linearGradient id="sG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6C5CE7"/><stop offset="100%" stop-color="#00CEC9"/></linearGradient></defs></svg>
+    <div class="stxt"><div class="sn" id="tSc">0</div><div class="sl">總分</div></div>
+  </div>
+  <div class="dsc" id="dSc"></div>
+  <div id="prA"></div>
+  <div id="raA"></div>
+  <div class="isec" id="inA"></div>
+  <div class="bwrap"><button class="btn btn1" onclick="resetA()">🔄 重新實驗</button><button class="btn btn2" onclick="toast('📋 結果已複製到剪貼簿（模擬）')">📤 分享結果</button></div>
+</div>
+
+<script>
+var P=[
+  {id:'water',e:'💧',n:'高價機能水',d:'每瓶 NT$120 的鹼性電解水，宣稱改善體質',t:'健康爭議'},
+  {id:'clothes',e:'👔',n:'無性別服飾',d:'打破男女界線的中性設計品牌，中高價位',t:'性別議題'},
+  {id:'ai',e:'🤖',n:'AI 心理諮商 App',d:'用 AI 取代真人諮商師，月費 NT$299',t:'倫理爭議'},
+  {id:'meat',e:'🥩',n:'植物肉漢堡',d:'零殘忍低碳排植物肉品，售價比真肉貴40%',t:'環保爭議'},
+  {id:'nft',e:'🎨',n:'NFT 數位藝術品',d:'區塊鏈認證數位畫作，售價數千到數百萬',t:'價值爭議'}
+];
+
+var DM=[
+  {k:'geo',lb:'地理變數',en:'Geographic',ic:'🌍',ds:'從氣候、區域、都市化程度等地理因素，定義最極端的目標市場。',qs:[
+    {tp:'s',lb:'氣候偏好',tx:'這個產品最適合在什麼氣候條件下推廣？',ht:'思考氣候如何影響消費者需求強度',op:['🌴 熱帶潮濕 — 全年高溫多雨','❄️ 寒帶乾燥 — 長期低溫','🌸 溫帶四季 — 季節分明','🏜️ 乾燥沙漠 — 極端高溫低濕']},
+    {tp:'s',lb:'都市化程度',tx:'目標客群最可能居住在？',ht:'都市化程度影響通路策略與消費力',op:['🏙️ 一線城市核心區','🏘️ 二三線城市','🌾 鄉村/農業區','🏝️ 離島/偏遠地區']},
+    {tp:'m',lb:'目標區域',tx:'選擇最適合首發的市場區域（可複選）',ht:'考慮文化接受度與消費力',op:['🇹🇼 台灣','🇯🇵 日本','🇺🇸 北美','🇪🇺 西歐','🇨🇳 中國大陸','🇰🇷 韓國','🇻🇳 東南亞','🇧🇷 南美']}
+  ]},
+  {k:'demo',lb:'人口變數',en:'Demographic',ic:'👥',ds:'從年齡世代、所得水準、教育程度、家庭結構等描繪目標客群。',qs:[
+    {tp:'s',lb:'目標世代',tx:'哪個世代是這個產品的「最極端」擁護者？',ht:'不同世代有截然不同的消費觀',op:['👶 Z世代 (1997-2012)','🧑 千禧世代 (1981-1996)','👨‍💼 X世代 (1965-1980)','👴 嬰兒潮 (1946-1964)']},
+    {tp:'r',lb:'月收入門檻',tx:'目標客群的最低月收入（萬元）',ht:'設定太高縮小市場，太低不符定位',mn:2,mx:30,st:1,un:'萬',dv:5},
+    {tp:'s',lb:'教育程度',tx:'目標客群最可能的教育背景？',ht:'教育程度與資訊接收能力相關',op:['🎓 碩博士以上','📚 大學/學院','📖 高中職','🔧 不限學歷']},
+    {tp:'s',lb:'家庭結構',tx:'最極端的目標客群家庭型態？',ht:'家庭結構影響可支配所得',op:['💑 頂客族（雙薪無子女）','👨‍👩‍👧‍👦 有幼兒家庭','🧑‍🤝‍🧑 單身獨居','👨‍👩‍👧 三代同堂']}
+  ]},
+  {k:'psycho',lb:'心理變數',en:'Psychographic',ic:'🧠',ds:'從生活型態、人格特質、價值觀，深入挖掘消費者的內在驅動力。',qs:[
+    {tp:'m',lb:'生活型態標籤',tx:'為極端目標客群貼上生活型態標籤（至少選2個）',ht:'生活型態比年齡更能預測消費行為',op:['🏋️ 健身狂熱者','🌱 環保主義者','📱 科技早期採用者','🎨 文青/藝術愛好者','💼 工作狂','🧘 身心靈追求者','🎮 電競玩家','✈️ 旅行探險家']},
+    {tp:'s',lb:'核心人格',tx:'目標客群最突出的人格特質？',ht:'人格特質影響品牌偏好與購買動機',op:['🦁 冒險型 — 追求新奇','🦉 理性型 — 重視數據','🦋 社交型 — 在意他人看法','🐺 獨立型 — 特立獨行']},
+    {tp:'s',lb:'核心價值觀',tx:'驅動購買的最深層價值觀是？',ht:'價值觀是最難改變也最有預測力的變數',op:['💚 永續/環保優先','⭐ 自我實現/個人成長','👑 社會地位/面子','❤️ 健康/家庭幸福','🔥 自由/反叛體制']},
+    {tp:'t',lb:'人物素描',tx:'用 2-3 句話描述這個極端目標客群的一天生活',ht:'例如：「早上5點起床做瑜珈，喝冷壓果汁，騎Ubike上班...」',ph:'描述他/她的日常生活場景...'}
+  ]},
+  {k:'behav',lb:'行為變數',en:'Behavioral',ic:'🎯',ds:'從使用頻率、品牌忠誠度、購買時機與追求利益，分析消費行為模式。',qs:[
+    {tp:'s',lb:'使用頻率',tx:'極端目標客群的產品使用頻率？',ht:'重度使用者通常貢獻80%營收（80/20法則）',op:['🔥 重度使用 — 每天多次','⚡ 中度使用 — 每週數次','💤 輕度使用 — 偶爾嘗試','🆕 首次嘗試者']},
+    {tp:'r',lb:'品牌忠誠度',tx:'目標客群對此類產品的品牌忠誠度',ht:'忠誠度高的客群獲取成本低但難從競品搶奪',mn:0,mx:100,st:5,un:'%',dv:50},
+    {tp:'s',lb:'購買觸發點',tx:'什麼情境最能觸發購買行為？',ht:'了解觸發點有助於設計行銷時機',op:['📱 社群媒體/KOL推薦','🏪 實體店面體驗衝動購買','📊 科學研究/數據佐證','👫 朋友/家人口碑推薦','🏷️ 促銷折扣/限時優惠']},
+    {tp:'m',lb:'追求利益',tx:'目標客群購買時最看重的利益（選2-3個）',ht:'利益區隔是行為變數中最有力的工具',op:['💰 性價比/省錢','✨ 品質/效果','🌍 社會責任/環保','😎 潮流/社交貨幣','🛡️ 安全/健康','⏰ 便利/省時']}
+  ]}
+];
+
+var sel=null,cTxt='',cDim=0,ans={geo:{},demo:{},psycho:{},behav:{}},tmr=null,tL=180;
+
+// Clock
+function uClk(){var n=new Date();document.getElementById('clk').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
+uClk();setInterval(uClk,60000);
+
+function go(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on');});document.getElementById(id).classList.add('on');window.scrollTo(0,0);}
+function toast(m){var t=document.getElementById('tst');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2500);}
+
+// Products
+(function(){
+  var h='';
+  P.forEach(function(p,i){
+    h+='<div class="pcard" data-i="'+i+'"><div class="em">'+p.e+'</div><div><div class="nm">'+p.n+'</div><div class="ds">'+p.d+'</div></div><div class="tg">'+p.t+'</div><div class="ck"></div></div>';
+  });
+  document.getElementById('pl').innerHTML=h;
+  document.querySelectorAll('.pcard').forEach(function(c){
+    c.onclick=function(){
+      sel=P[parseInt(c.dataset.i)].id;cTxt='';document.getElementById('cp').value='';
+      document.querySelectorAll('.pcard').forEach(function(x){x.classList.remove('sel');});
+      c.classList.add('sel');document.getElementById('bDim').disabled=false;
+    };
+  });
+})();
+
+function hCust(){
+  var v=document.getElementById('cp').value.trim();
+  if(v){cTxt=v;sel='custom';document.querySelectorAll('.pcard').forEach(function(x){x.classList.remove('sel');});document.getElementById('bDim').disabled=false;}
+  else if(!sel||sel==='custom'){sel=null;document.getElementById('bDim').disabled=true;}
+}
+
+// Dimensions
+function startD(){cDim=0;ans={geo:{},demo:{},psycho:{},behav:{}};showD(0);go('s3');}
+
+function showD(idx){
+  var dm=DM[idx];tL=180;startTm();
+  var sh='';for(var s=0;s<4;s++)sh+='<div class="st'+(s<idx?' dn':'')+(s===idx?' cu':'')+'"></div>';
+  document.getElementById('dH').innerHTML='<div class="dh"><div class="prog">'+sh+'</div><div class="badge '+dm.k+'">'+dm.ic+' '+dm.lb+' — '+dm.en+'</div><div class="dtit">'+dm.lb+'分析</div><div class="ddsc">'+dm.ds+'</div></div>';
+  var qh='<div class="qa">';
+  dm.qs.forEach(function(q,qi){qh+=bQ(dm.k,q,qi);});
+  qh+='</div>';
+  document.getElementById('qA').innerHTML=qh;
+  bindQ(dm.k,dm.qs);
+  dm.qs.forEach(function(q,qi){if(q.tp==='r')ans[dm.k][qi]=q.dv;});
+  document.getElementById('bNx').textContent=idx<3?'下一維度 →':'🎉 完成盲測！查看結果';
+  document.getElementById('tLb').textContent=dm.lb;
+}
+
+function bQ(dk,q,qi){
+  var id=dk+'_'+qi,inp='',ht=q.ht?'<div class="qh">💡 '+q.ht+'</div>':'';
+  if(q.tp==='s'){
+    inp='<div class="opts" data-q="'+id+'">';
+    q.op.forEach(function(o,i){inp+='<div class="opt" data-o="'+i+'"><div class="rd"></div><span>'+o+'</span></div>';});
+    inp+='</div>';
+  }else if(q.tp==='m'){
+    inp='<div class="chips" data-q="'+id+'">';
+    q.op.forEach(function(o,i){inp+='<div class="chip" data-o="'+i+'">'+o+'</div>';});
+    inp+='</div>';
+  }else if(q.tp==='r'){
+    inp='<div class="slc"><div class="lb"><span>'+q.mn+q.un+'</span><span>'+q.mx+q.un+'</span></div><input type="range" min="'+q.mn+'" max="'+q.mx+'" step="'+q.st+'" value="'+q.dv+'" data-q="'+id+'" data-u="'+q.un+'"><div class="sv" id="sv_'+id+'">'+q.dv+q.un+'</div></div>';
+  }else if(q.tp==='t'){
+    inp='<textarea class="tinp" data-q="'+id+'" placeholder="'+(q.ph||'')+'" maxlength="200" rows="3"></textarea><div class="cc"><span id="cc_'+id+'">0</span>/200</div>';
+  }
+  return '<div class="qc"><div class="ql '+dk+'">Q'+(qi+1)+' — '+q.lb+'</div><div class="qt">'+q.tx+'</div>'+ht+inp+'</div>';
+}
+
+function bindQ(dk,qs){
+  document.querySelectorAll('.opts[data-q^="'+dk+'_"]').forEach(function(gr){
+    var qi=parseInt(gr.dataset.q.split('_')[1]),os=gr.querySelectorAll('.opt');
+    os.forEach(function(op){op.onclick=function(){ans[dk][qi]=parseInt(op.dataset.o);os.forEach(function(x){x.classList.remove('sel');});op.classList.add('sel');};});
+  });
+  document.querySelectorAll('.chips[data-q^="'+dk+'_"]').forEach(function(gr){
+    var qi=parseInt(gr.dataset.q.split('_')[1]);if(!ans[dk][qi])ans[dk][qi]=[];
+    gr.querySelectorAll('.chip').forEach(function(cp){cp.onclick=function(){
+      var oi=parseInt(cp.dataset.o),ar=ans[dk][qi],ix=ar.indexOf(oi);
+      if(ix>-1){ar.splice(ix,1);cp.classList.remove('sel');}else{ar.push(oi);cp.classList.add('sel');}
+    };});
+  });
+  document.querySelectorAll('input[type=range][data-q^="'+dk+'_"]').forEach(function(sr){
+    sr.oninput=function(){var qi=parseInt(sr.dataset.q.split('_')[1]);ans[dk][qi]=parseInt(sr.value);document.getElementById('sv_'+sr.dataset.q).textContent=sr.value+sr.dataset.u;};
+  });
+  document.querySelectorAll('textarea[data-q^="'+dk+'_"]').forEach(function(ta){
+    ta.oninput=function(){var qi=parseInt(ta.dataset.q.split('_')[1]);ans[dk][qi]=ta.value;var c=document.getElementById('cc_'+ta.dataset.q);if(c)c.textContent=ta.value.length;};
+  });
+}
+
+function startTm(){
+  clearInterval(tmr);var fl=document.getElementById('tFl'),tx=document.getElementById('tTx');
+  fl.style.width='100%';fl.className='fl';
+  tmr=setInterval(function(){
+    tL--;var pct=tL/180*100;fl.style.width=pct+'%';
+    tx.textContent=Math.floor(tL/60)+':'+String(tL%60).padStart(2,'0');
+    if(pct<20)fl.className='fl d';else if(pct<50)fl.className='fl w';
+    if(tL<=0){clearInterval(tmr);toast('⏰ 時間到！');setTimeout(nxtD,1500);}
+  },1000);
+}
+
+function nxtD(){
+  clearInterval(tmr);
+  if(cDim<3){var pv=DM[cDim].lb;cDim++;showD(cDim);window.scrollTo(0,0);toast('✅ '+pv+'完成！進入'+DM[cDim].lb);}
+  else showR();
+}
+
+// Results
+function showR(){
+  go('s4');doConfetti();
+  var sc=calcSc(),tot=sc.geo+sc.demo+sc.psycho+sc.behav;
+  setTimeout(function(){var c=document.getElementById('sCir');c.style.transition='stroke-dashoffset 2s ease';c.style.strokeDashoffset=408-(408*tot/100);},300);
+  animN('tSc',tot,2000);
+  var dd=[{k:'geo',ic:'🌍',lb:'地理變數',s:sc.geo},{k:'demo',ic:'👥',lb:'人口變數',s:sc.demo},{k:'psycho',ic:'🧠',lb:'心理變數',s:sc.psycho},{k:'behav',ic:'🎯',lb:'行為變數',s:sc.behav}];
+  var dh='';dd.forEach(function(d){dh+='<div class="dsi"><div class="di '+d.k+'">'+d.ic+'</div><div class="dinf"><div class="dnm">'+d.lb+'</div><div class="dbr"><div class="dbf '+d.k+'" style="width:'+d.s/25*100+'%"></div></div></div><div class="dpt" style="color:var(--'+d.k+')">'+d.s+'</div></div>';});
+  document.getElementById('dSc').innerHTML=dh;
+  rProf();rRad(sc);rIns(sc);
+}
+
+function calcSc(){
+  var sc={geo:0,demo:0,psycho:0,behav:0};
+  DM.forEach(function(dm){
+    var a=ans[dm.k],s=0,cnt=0;
+    dm.qs.forEach(function(q,qi){
+      var v=a[qi];
+      if(v!==undefined&&v!==null&&v!==''){cnt++;
+        if(q.tp==='s')s+=5;if(q.tp==='m'&&Array.isArray(v))s+=Math.min(v.length*2.5,7);
+        if(q.tp==='r')s+=5;if(q.tp==='t'){s+=(typeof v==='string'&&v.length>20)?8:(typeof v==='string'&&v.length>0)?4:0;}
+      }
+    });
+    if(cnt===dm.qs.length)s+=3;sc[dm.k]=Math.min(Math.round(s),25);
+  });
+  return sc;
+}
+
+function rProf(){
+  var pn=sel==='custom'?cTxt:'未知';P.forEach(function(p){if(p.id===sel)pn=p.n;});
+  function ga(di,qi){var dm=DM[di],a=ans[dm.k][qi],q=dm.qs[qi];if(a===undefined||a===null||a==='')return'未作答';if(q.tp==='s')return q.op[a]||'未作答';if(q.tp==='m'&&Array.isArray(a)){var r=[];a.forEach(function(i){r.push(q.op[i]);});return r.join('、')||'未作答';}if(q.tp==='r')return a+(q.un||'');if(q.tp==='t')return a||'未作答';return'未作答';}
+  var rows=[['測試產品',pn],['氣候偏好',ga(0,0)],['都市化',ga(0,1)],['目標區域',ga(0,2)],['目標世代',ga(1,0)],['月收入門檻',ga(1,1)],['教育程度',ga(1,2)],['家庭結構',ga(1,3)],['生活型態',ga(2,0)],['核心人格',ga(2,1)],['核心價值觀',ga(2,2)],['人物素描',ga(2,3)],['使用頻率',ga(3,0)],['品牌忠誠度',ga(3,1)],['購買觸發點',ga(3,2)],['追求利益',ga(3,3)]];
+  var h='<div class="pfc"><h3>📋 你的極端客群輪廓</h3>';rows.forEach(function(r){h+='<div class="pr"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>';});h+='</div>';
+  document.getElementById('prA').innerHTML=h;
+}
+
+function rRad(sc){
+  var lb=['地理','人口','心理','行為'],vl=[sc.geo,sc.demo,sc.psycho,sc.behav],cl=['#0984E3','#E17055','#6C5CE7','#00B894'],cx=120,cy=120,mr=90,n=4,ag=[];
+  for(var i=0;i<n;i++)ag.push(Math.PI*2*i/n-Math.PI/2);
+  var sv='<svg width="240" height="240" viewBox="0 0 240 240">';
+  for(var lv=1;lv<=5;lv++){var r=mr*lv/5,pt='';for(var i=0;i<n;i++)pt+=(cx+r*Math.cos(ag[i]))+','+(cy+r*Math.sin(ag[i]))+' ';sv+='<polygon points="'+pt+'" fill="none" stroke="rgba(255,255,255,0.08)"/>';}
+  for(var i=0;i<n;i++)sv+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+mr*Math.cos(ag[i]))+'" y2="'+(cy+mr*Math.sin(ag[i]))+'" stroke="rgba(255,255,255,0.08)"/>';
+  var dp='';for(var i=0;i<n;i++){var r2=mr*(vl[i]/25);dp+=(cx+r2*Math.cos(ag[i]))+','+(cy+r2*Math.sin(ag[i]))+' ';}
+  sv+='<polygon points="'+dp+'" fill="rgba(108,92,231,0.2)" stroke="#6C5CE7" stroke-width="2"/>';
+  for(var i=0;i<n;i++){var r2=mr*(vl[i]/25);sv+='<circle cx="'+(cx+r2*Math.cos(ag[i]))+'" cy="'+(cy+r2*Math.sin(ag[i]))+'" r="4" fill="'+cl[i]+'"/>';sv+='<text x="'+(cx+(mr+18)*Math.cos(ag[i]))+'" y="'+(cy+(mr+18)*Math.sin(ag[i]))+'" fill="'+cl[i]+'" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle">'+lb[i]+'</text>';}
+  sv+='</svg>';
+  document.getElementById('raA').innerHTML='<div class="rwrap"><h3>📊 四維雷達圖</h3>'+sv+'</div>';
+}
+
+function rIns(sc){
+  var tot=sc.geo+sc.demo+sc.psycho+sc.behav;
+  var mx='geo',mv=sc.geo;if(sc.demo>mv){mx='demo';mv=sc.demo;}if(sc.psycho>mv){mx='psycho';mv=sc.psycho;}if(sc.behav>mv){mx='behav';mv=sc.behav;}
+  var dn={geo:'地理變數',demo:'人口變數',psycho:'心理變數',behav:'行為變數'};
+  var h='<div class="it">💡 學習洞察</div>';
+  h+='<div class="ic2"><h4>🏅 你的強項：'+dn[mx]+'</h4><p>你在'+dn[mx]+'的分析最為完整，表示你對這個維度的區隔思維較為敏銳。</p></div>';
+  if(sc.psycho>=sc.demo){
+    h+='<div class="ic2 hl"><h4>🧠 關鍵發現：心理 ≥ 人口</h4><p>你的心理變數得分不低於人口變數，這正是本實驗的核心洞察 —— <strong style="color:#fff">僅靠年齡/性別等人口統計不足以界定市場</strong>，心理與行為變數往往能帶來更精準的消費者洞察。</p></div>';
+  }else{
+    h+='<div class="ic2 hl"><h4>⚠️ 反思提醒：人口 > 心理</h4><p>你在人口變數上投入較多，但研究顯示<strong style="color:#fff">心理與行為變數的預測力往往優於人口統計</strong>。下次嘗試更深入思考消費者的生活型態與價值觀。</p></div>';
+  }
+  if(sc.behav>=20)h+='<div class="ic2"><h4>🎯 行為洞察達人</h4><p>你對行為變數掌握度很高！理解使用頻率、忠誠度與購買觸發點，是精準行銷的關鍵。</p></div>';
+  var grade='';
+  if(tot>=85)grade='🌟 市場區隔大師！你對四個維度都有深刻理解。';
+  else if(tot>=65)grade='👍 優秀的區隔分析師！再多關注薄弱維度即可更上層樓。';
+  else if(tot>=45)grade='📚 持續學習中！建議多練習心理與行為變數的分析。';
+  else grade='💪 加油！市場區隔需要多維度思考，別只依賴人口統計。';
+  h+='<div class="ic2 sc"><h4>📊 綜合評語（'+tot+'/100）</h4><p>'+grade+'</p></div>';
+  h+='<div class="ic2"><h4>📖 核心教學重點</h4><p>市場區隔四大變數各有價值：<br><br><strong style="color:var(--geo)">🌍 地理</strong> — 決定「在哪裡賣」<br><strong style="color:var(--demo)">👥 人口</strong> — 決定「賣給誰」<br><strong style="color:var(--psy)">🧠 心理</strong> — 決定「為什麼買」<br><strong style="color:var(--beh)">🎯 行為</strong> — 決定「怎麼買」<br><br>四者缺一不可，但心理與行為變數往往是區分「好的區隔」與「偉大的區隔」的關鍵。</p></div>';
+  document.getElementById('inA').innerHTML=h;
+}
+
+function animN(id,tgt,dur){var el=document.getElementById(id),st=null;function step(ts){if(!st)st=ts;var p=Math.min((ts-st)/dur,1);el.textContent=Math.round(p*tgt);if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
+
+function doConfetti(){var colors=['#6C5CE7','#00CEC9','#FD79A8','#FDCB6E','#00B894','#E17055','#fff'];var box=document.createElement('div');box.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:300;overflow:hidden';document.body.appendChild(box);for(var i=0;i<50;i++){var d=document.createElement('div');var sz=Math.random()*8+5;d.style.cssText='position:absolute;top:-10px;width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;background:'+colors[Math.floor(Math.random()*colors.length)]+';border-radius:'+(Math.random()>.5?'50%':'2px')+';animation:cFall '+(Math.random()*2+2)+'s linear '+(Math.random()*.5)+'s forwards';box.appendChild(d);}setTimeout(function(){document.body.removeChild(box);},5000);}
+
+function resetA(){sel=null;cTxt='';cDim=0;ans={geo:{},demo:{},psycho:{},behav:{}};clearInterval(tmr);document.querySelectorAll('.pcard').forEach(function(c){c.classList.remove('sel');});document.getElementById('cp').value='';document.getElementById('bDim').disabled=true;document.getElementById('sCir').style.strokeDashoffset='408';document.getElementById('sCir').style.transition='none';document.getElementById('tSc').textContent='0';go('s1');}
+
+var st=document.createElement('style');st.textContent='@keyframes cFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}';document.head.appendChild(st);
+</script>
+</body>
+</html>
